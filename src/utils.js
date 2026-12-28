@@ -138,6 +138,19 @@ function extractAgencyIdFromUrl(url = "") {
 }
 
 /**
+ * Checks if the URL has an explicit value in the `/patronid/` position,
+ * e.g. "/patrons/1234/", instead of the "patronid" placeholder.
+ * Paths without a patronId (v10, withGuardian) are allowed.
+ */
+function hasExplicitPatronId(url = "") {
+  // Resolve "..", encoded chars and ";params", so the check can't be bypassed
+  const { pathname } = new URL(`http://localhost${url}`);
+  const path = decodeURIComponent(pathname).replace(/;[^/]*/g, "");
+
+  return /\/patrons?\/(?!(patronid|withGuardian|v\d+)(\/|$))/i.test(path);
+}
+
+/**
  * Convert to string
  *
  * @param {object|string} el
@@ -168,6 +181,7 @@ module.exports = {
   nanoToMs,
   extractAgencyIdFromUrl,
   extractAgencyPathFromUrl,
+  hasExplicitPatronId,
   getCredentials,
   ensureString,
   parseBody,

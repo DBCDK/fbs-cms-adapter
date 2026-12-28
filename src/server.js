@@ -20,6 +20,7 @@ const {
   getCredentials,
   extractAgencyIdFromUrl,
   extractAgencyPathFromUrl,
+  hasExplicitPatronId,
 } = require("./utils");
 
 // JSON Schema for validating the request headers
@@ -239,6 +240,17 @@ module.exports = async function (fastify, opts) {
         // throw a 404 (not found) if path includes authenticate
         if (includesAuthenticate) {
           return reply.code(404).send({ message: "not found" });
+        }
+
+        // url contains an explicit patronId (only the patronid placeholder is allowed)
+        const hasUrlPatronId = hasExplicitPatronId(request.url);
+
+        // add to summary log
+        requestLogger.summary.hasUrlPatronId = hasUrlPatronId;
+
+        // throw a 405 if patronId is set explicitly
+        if (hasUrlPatronId) {
+          return reply.code(405).send({ message: "Method Not Allowed" });
         }
 
         // The smaug token extracted from authorization header
